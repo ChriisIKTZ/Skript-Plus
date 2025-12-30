@@ -1,0 +1,140 @@
+# v1.0
+# Autor: Chriis (iKaTz) + ClaudeAI
+# Compatível com Skript 1.8
+
+# ============================================================
+# PLACEHOLDERS PARA USAR EM QUALQUER PLUGIN
+# ============================================================
+# Use estes placeholders em plugins como:
+# - TAB, DeluxeTags, NametagEdit, LuckPerms, EssentialsChat, etc.
+#
+# %plus_ativo% - Retorna "true" ou "false"
+# %plus_cor% - Retorna a cor escolhida (&c, &6, &e, etc)
+# %plus_simbolo% - Retorna o + colorido (&c+, &6+, etc) ou vazio
+# %plus_tag% - Retorna o + colorido com espaco (&c+ ) ou vazio
+#
+# EXEMPLOS DE USO:
+#
+# TAB Plugin:
+#   tagprefix: "%luckperms_prefix%%plus_tag%"
+#
+# DeluxeTags:
+#   tag: "%luckperms_prefix%%plus_simbolo%"
+#
+# LuckPerms (com PlaceholderAPI):
+#   /lp group vip meta setsuffix " %plus_tag%"
+#
+# EssentialsChat (config.yml):
+#   format: "%luckperms_prefix%%plus_tag%{DISPLAYNAME}&7: {MESSAGE}"
+# ============================================================
+
+options:
+	prefix: &8[&6PLUS&8]
+
+command /plus [<text>]:
+	trigger:
+		if arg-1 is not set:
+			set {plusmenu::%player%} to "principal"
+			open chest inventory with 3 rows named "Sistema PLUS" to player
+			wait 2 ticks
+			if {plus.ativo::%player%} is true:
+				set slot 11 of player's current inventory to lime dye named "&aTag PLUS: ATIVADA" with lore "&7Clique para desativar"
+			else:
+				set slot 11 of player's current inventory to gray dye named "&cTag PLUS: DESATIVADA" with lore "&7Clique para ativar"
+			set slot 13 of player's current inventory to paper named "&eEscolher Cor da Tag" with lore "&7Clique para alterar a cor"
+			if {plus.cor::%player%} is set:
+				set slot 15 of player's current inventory to nether star named "&bCor Atual" with lore "&7%{plus.cor::%player%}%+"
+			else:
+				set slot 15 of player's current inventory to nether star named "&bCor Atual" with lore "&7&f+"
+		
+		else if arg-1 is "cores":
+			set {plusmenu::%player%} to "cores"
+			open chest inventory with 3 rows named "Escolher Cor" to player
+			wait 2 ticks
+			set slot 10 of player's current inventory to red wool named "&c&lVERMELHO" with lore "&7Clique para selecionar"
+			set slot 11 of player's current inventory to orange wool named "&6&lLARANJA" with lore "&7Clique para selecionar"
+			set slot 12 of player's current inventory to yellow wool named "&e&lAMARELO" with lore "&7Clique para selecionar"
+			set slot 13 of player's current inventory to lime wool named "&a&lVERDE" with lore "&7Clique para selecionar"
+			set slot 14 of player's current inventory to light blue wool named "&9&lAZUL" with lore "&7Clique para selecionar"
+			set slot 15 of player's current inventory to magenta wool named "&d&lROSA" with lore "&7Clique para selecionar"
+			set slot 16 of player's current inventory to white wool named "&f&lBRANCO" with lore "&7Clique para selecionar"
+			set slot 22 of player's current inventory to arrow named "&cVoltar" with lore "&7Voltar ao menu anterior"
+
+on inventory click:
+	if {plusmenu::%player%} is "principal":
+		if name of player's current inventory contains "Sistema PLUS":
+			cancel event
+			if index of clicked slot is 11:
+				if {plus.ativo::%player%} is true:
+					set {plus.ativo::%player%} to false
+					send "{@prefix} &cVoce desativou sua tag PLUS!" to player
+				else:
+					set {plus.ativo::%player%} to true
+					send "{@prefix} &aVoce ativou sua tag PLUS!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 13:
+				close player's inventory
+				wait 2 ticks
+				make player execute command "/plus cores"
+	
+	else if {plusmenu::%player%} is "cores":
+		if name of player's current inventory contains "Escolher Cor":
+			cancel event
+			if index of clicked slot is 10:
+				set {plus.cor::%player%} to "&c"
+				send "{@prefix} &aCor alterada para &c&lVERMELHO&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 11:
+				set {plus.cor::%player%} to "&6"
+				send "{@prefix} &aCor alterada para &6&lLARANJA&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 12:
+				set {plus.cor::%player%} to "&e"
+				send "{@prefix} &aCor alterada para &e&lAMARELO&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 13:
+				set {plus.cor::%player%} to "&a"
+				send "{@prefix} &aCor alterada para &a&lVERDE&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 14:
+				set {plus.cor::%player%} to "&9"
+				send "{@prefix} &aCor alterada para &9&lAZUL&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 15:
+				set {plus.cor::%player%} to "&d"
+				send "{@prefix} &aCor alterada para &d&lROSA&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 16:
+				set {plus.cor::%player%} to "&f"
+				send "{@prefix} &aCor alterada para &f&lBRANCO&a!" to player
+				close player's inventory
+				delete {plusmenu::%player%}
+			
+			else if index of clicked slot is 22:
+				close player's inventory
+				wait 2 ticks
+				delete {plusmenu::%player%}
+				make player execute command "/plus"
+
+on join:
+	if {plus.ativo::%player%} is not set:
+		set {plus.ativo::%player%} to false
+	if {plus.cor::%player%} is not set:
+		set {plus.cor::%player%} to "&f"
+
+on quit:
+	delete {plusmenu::%player%}
